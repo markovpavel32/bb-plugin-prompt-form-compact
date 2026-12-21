@@ -1,0 +1,43 @@
+{
+  "name": "bb-plugin-prompt-form-compact",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Pavel Markov (https://github.com/markovpavel32)",
+  "homepage": "https://github.com/markovpavel32/bb-plugin-prompt-form-compact#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markovpavel32/bb-plugin-prompt-form-compact.git"
+  },
+  "type": "module",
+  "engines": {
+    "bb": ">=0.50",
+    "bbPluginSdk": ">=0.6.157"
+  },
+  "bb": {
+    "name": "Compact Prompt Form",
+    "description": "Compact single-line composer by default with smooth auto-collapse when unfocused and empty.",
+    "branding": {
+      "icon": "Minimize2"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.157",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "better-sqlite3": "^12.0.0",
+    "happy-dom": "^21.0.4",
+    "hono": "^4.11.9",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && bb plugin build .",
+    "test": "bun test",
+    "typecheck:tests": "tsc -p tsconfig.test.json"
+  }
+}

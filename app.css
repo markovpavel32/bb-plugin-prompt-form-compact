@@ -1,0 +1,138 @@
+/* Compact Prompt Form — compact default sizing + smooth auto-collapse.
+   Uses BB theme CSS variables exclusively so light, dark, and custom palettes stay native.
+
+   Desktop only, on purpose. A narrow window (bb's own breakpoint: max-width
+   767px) or a coarse pointer is bb's compact client: bb already folds the
+   composer there, drives it from the soft keyboard, and unmounts its footer
+   while collapsed. The plugin leaves that layout alone instead of adding a
+   second fold, so every rule below is gated on a wide, fine-pointer client. */
+
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-pfc-enabled="true"] {
+    --pfc-ease: cubic-bezier(0.2, 0, 0, 1);
+    --pfc-duration: 140ms;
+    --pfc-collapsed-height: 2.375rem; /* 38px slim bar */
+  }
+
+  /* ── Compact default (focused / expanded) ────────────────────────────────── */
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] form[data-promptbox] {
+    transition:
+      border-color var(--pfc-duration) var(--pfc-ease),
+      box-shadow var(--pfc-duration) var(--pfc-ease),
+      background-color var(--pfc-duration) var(--pfc-ease);
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-main] {
+    min-height: 0;
+    transition:
+      height var(--pfc-duration) var(--pfc-ease),
+      min-height var(--pfc-duration) var(--pfc-ease);
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-editor-scroll] {
+    padding-top: 0.4375rem;
+    padding-bottom: 0.3125rem;
+    min-height: 2.25rem;
+    transition:
+      min-height var(--pfc-duration) var(--pfc-ease),
+      padding-top var(--pfc-duration) var(--pfc-ease),
+      padding-bottom var(--pfc-duration) var(--pfc-ease),
+      padding-right var(--pfc-duration) var(--pfc-ease);
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-editor-content] .ProseMirror[contenteditable] {
+    min-height: 1.45rem;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-action-row] {
+    padding-top: 0.125rem;
+    padding-bottom: 0.3125rem;
+    transition:
+      padding var(--pfc-duration) var(--pfc-ease),
+      opacity 120ms ease;
+  }
+
+  /* The status row stays as bb renders it. Earlier builds folded it away while
+     collapsed and took the branch, permission and context ring with it. */
+  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-follow-up-composer-footer] {
+    padding-top: 0.25rem;
+    padding-bottom: 0.125rem;
+    max-height: 4.5rem;
+    opacity: 1;
+    transition:
+      max-height var(--pfc-duration) var(--pfc-ease),
+      opacity 120ms ease,
+      margin-top var(--pfc-duration) var(--pfc-ease),
+      margin-bottom var(--pfc-duration) var(--pfc-ease),
+      padding-top var(--pfc-duration) var(--pfc-ease),
+      padding-bottom var(--pfc-duration) var(--pfc-ease);
+  }
+
+  /* ── Auto-collapsed slim bar (unfocused + empty + no attachments/voice/drag) ── */
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) {
+    overflow: hidden;
+    cursor: text;
+    border-color: color-mix(in oklch, var(--border) 85%, transparent);
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-main] {
+    height: var(--pfc-collapsed-height);
+    min-height: var(--pfc-collapsed-height);
+    position: relative;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-action-row] {
+    position: absolute;
+    inset-block: 0;
+    right: 0.4375rem;
+    padding: 0;
+    gap: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-expanded-only] {
+    display: none !important;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-scroll] {
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-right: 3rem;
+    overflow: hidden;
+    height: var(--pfc-collapsed-height) !important;
+    min-height: var(--pfc-collapsed-height) !important;
+    max-height: var(--pfc-collapsed-height) !important;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] {
+    width: 100%;
+    min-height: 0 !important;
+    max-height: 1.5em;
+    overflow: hidden;
+    white-space: nowrap !important;
+    text-overflow: ellipsis;
+  }
+
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror p.is-editor-empty:first-child:before {
+    content: var(--promptbox-container-compact-placeholder);
+    color: var(--muted-foreground);
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-pfc-enabled="true"] [data-app-composer] form[data-promptbox],
+    :root[data-pfc-enabled="true"] [data-app-composer] [data-promptbox-main],
+    :root[data-pfc-enabled="true"] [data-app-composer] [data-promptbox-editor-scroll],
+    :root[data-pfc-enabled="true"] [data-app-composer] [data-promptbox-action-row],
+    :root[data-pfc-enabled="true"] [data-follow-up-composer-footer] {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

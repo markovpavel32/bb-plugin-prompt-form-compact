@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "bun"
+    ],
+    "skipLibCheck": true
+  },
+  "include": [
+    "composer-state.ts",
+    "viewport.ts",
+    "viewport.test.ts",
+    "observer-scope.test.ts"
+  ]
+}
