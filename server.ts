@@ -17,9 +17,9 @@ export default async function plugin(bb: BbPluginApi) {
     },
     autoCollapse: {
       type: "boolean",
-      label: "Auto-collapse when unfocused",
+      label: "Collapse while reading history",
       description:
-        "Collapse the thread composer into a slim bar whenever it loses focus, draft or not. Desktop only: bb's own compact layout already folds the composer on a phone or a narrow window, and the plugin leaves that layout alone.",
+        "The composer shrinks as you scroll up and expands as you return to the bottom. A manual fold stays closed until you focus the editor.",
       default: DEFAULT_SETTINGS.autoCollapse,
     },
   });

@@ -22,11 +22,16 @@
       background-color var(--pfc-duration) var(--pfc-ease);
   }
 
-  :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-main] {
-    min-height: 0;
-    transition:
-      height var(--pfc-duration) var(--pfc-ease),
-      min-height var(--pfc-duration) var(--pfc-ease);
+  /* The viewport can be wide while a single split is narrow. Don't
+     activate BB's second, container-driven fold inside that split. */
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed] {
+    --follow-up-composer-container-compact: false;
+  }
+
+  /* The controller animates one measured height. Avoid a second layout
+     transition on padding, controls or the inline editor minimum. */
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed] :is([data-promptbox-main], [data-promptbox-editor-scroll], [data-promptbox-action-row]) {
+    transition: none;
   }
 
   :root[data-pfc-enabled="true"][data-pfc-compact="true"] [data-app-composer] [data-promptbox-editor-scroll] {
@@ -68,7 +73,32 @@
       padding-bottom var(--pfc-duration) var(--pfc-ease);
   }
 
-  /* ── Auto-collapsed slim bar (unfocused + empty + no attachments/voice/drag) ── */
+  /* Pin the toolbar to the bottom. Clip the editor above it, keeping
+     the first line visible to the left of the persistent actions. */
+  [data-promptbox-main][data-pfc-moving] {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+  [data-promptbox-main][data-pfc-moving] > [data-promptbox-input-region] {
+    flex: 1 1 0;
+    min-height: 0;
+    margin-bottom: calc(-1 * var(--pfc-bar));
+    --pfc-edge: max(0px, 100% - var(--pfc-bar));
+    --pfc-line: max(var(--pfc-collapsed-height), var(--pfc-edge));
+    --pfc-end: calc(100% - var(--pfc-rail));
+    clip-path: polygon(0 0, 100% 0, 100% var(--pfc-edge), var(--pfc-end) var(--pfc-edge),
+      var(--pfc-end) var(--pfc-line), 0 var(--pfc-line));
+    overflow: clip;
+  }
+  [data-promptbox-main][data-pfc-moving] > [data-promptbox-expanded-only] {
+    flex-shrink: 0;
+  }
+  [data-promptbox-main][data-pfc-moving] [data-promptbox-expanded-only] {
+    pointer-events: none;
+  }
+
+  /* ── Collapsed slim bar with a one-line draft preview ── */
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) {
     overflow: hidden;
     cursor: text;
@@ -77,15 +107,23 @@
 
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-main] {
     height: var(--pfc-collapsed-height);
-    min-height: var(--pfc-collapsed-height);
+    min-height: 0;
+    display: flex;
+    align-items: center;
     position: relative;
   }
 
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-input-region] {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-action-row] {
-    position: absolute;
-    inset-block: 0;
-    right: 0.4375rem;
-    padding: 0;
+    position: relative;
+    flex: none;
+    height: var(--pfc-collapsed-height);
+    max-width: 75%;
+    padding: 0 0.4375rem 0 0;
     gap: 0;
     display: flex;
     align-items: center;
@@ -98,7 +136,7 @@
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-scroll] {
     padding-top: 0;
     padding-bottom: 0;
-    padding-right: 3rem;
+    padding-right: 0.5rem;
     overflow: hidden;
     height: var(--pfc-collapsed-height) !important;
     min-height: var(--pfc-collapsed-height) !important;
@@ -113,6 +151,7 @@
 
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] {
     width: 100%;
+    min-width: 0;
     min-height: 0 !important;
     max-height: 1.5em;
     overflow: hidden;
@@ -123,6 +162,14 @@
   :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror p.is-editor-empty:first-child:before {
     content: var(--promptbox-container-compact-placeholder);
     color: var(--muted-foreground);
+  }
+
+  /* ProseMirror puts text in block children, so clipping its parent
+     alone cuts through the final letter instead of drawing an ellipsis. */
+  :root[data-pfc-enabled="true"][data-pfc-auto-collapse="true"] [data-follow-up-composer][data-pfc-collapsed="true"] [data-promptbox]:not([data-promptbox-voice-active]) [data-promptbox-editor-content] .ProseMirror[contenteditable] > p:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Respect reduced motion preference */

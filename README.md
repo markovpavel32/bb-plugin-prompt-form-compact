@@ -1,11 +1,11 @@
 # Compact Prompt Form
 
-Compact single-line composer for BB by default, with smooth auto-collapse when the composer loses focus and is empty.
+Compact single-line composer for BB that expands for editing and stays open through menu and window changes.
 
 ## What you get
 
 - A compact, single-line composer by default with tighter padding while focused.
-- Smooth auto-collapse into a slim bar when the composer is unfocused.
+- The composer shrinks in sync with mouse or trackpad scrolling over the first 100 px (longer for tall drafts). Scrolling back to the bottom reopens without taking focus. Clicking the conversation leaves the composer alone. The collapse button keeps it folded until you return to the editor.
 - Settings in **Settings → Plugins → Compact Prompt Form** to turn the plugin off, disable compact-by-default sizing, or disable auto-collapse.
 - Desktop-only auto-collapse: BB's own compact layout on phones and narrow windows is left alone.
 

@@ -114,10 +114,12 @@ function installDom(): void {
   document.documentElement.setAttribute("data-pfc-enabled", "true");
   document.documentElement.setAttribute("data-pfc-auto-collapse", "true");
   document.body.innerHTML = `
-    <div data-thread-scroller><div data-message-list>${messageMarkup(CHAT_START)}</div></div>
+    <div data-page-scroll-viewport>
+      <div data-thread-scroller><div data-message-list>${messageMarkup(CHAT_START)}</div></div>
+      ${composerMarkup("draft")}
+    </div>
     <div data-plain-pane></div>
-    <div data-icons><svg data-icon><g></g></svg></div>
-    ${composerMarkup("draft")}`;
+    <div data-icons><svg data-icon><g></g></svg></div>`;
   chatEl = document.querySelector("[data-message-list]") as HTMLElement;
   installHooks();
   installDocumentHooks();
@@ -202,15 +204,15 @@ async function boot() {
   return state;
 }
 
-it("control: the fold follows focus", async () => {
+it("control: the composer starts open before autofocus", async () => {
   await boot();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
   editor().focus();
   await frame();
   expect(collapsed()).toBe("false");
 });
 
-it("control: a composer added under an ordinary container collapses before any focus", async () => {
+it("control: a composer added under an ordinary container starts open before any focus", async () => {
   await boot();
   const pane = uncounted(() => document.querySelector("[data-plain-pane]") as HTMLElement);
 
@@ -220,19 +222,19 @@ it("control: a composer added under an ordinary container collapses before any f
   pane.innerHTML = composerMarkup("fresh");
   await frame();
 
-  expect(collapsedIn(pane)).toBe("true");
+  expect(collapsedIn(pane)).toBe("false");
 });
 
 it("control: a composer re-created inside its host is picked up", async () => {
   await boot();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
   const host = uncounted(() => document.querySelector("[data-app-composer]") as HTMLElement);
   const fresh = document.createElement("div");
   fresh.setAttribute("data-follow-up-composer", "");
   fresh.innerHTML = '<div class="ProseMirror" contenteditable="true"></div>';
   host.replaceChild(fresh, uncounted(() => document.querySelector("[data-follow-up-composer]") as HTMLElement));
   await frame();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
 });
 
 it("control: a composer remounted together with its host is picked up", async () => {
@@ -243,7 +245,7 @@ it("control: a composer remounted together with its host is picked up", async ()
   threadView.innerHTML = composerMarkup("fresh");
   document.body.appendChild(threadView);
   await frame();
-  expect(collapsedIn(threadView)).toBe("true");
+  expect(collapsedIn(threadView)).toBe("false");
 });
 
 it("control: an SVG childList does not schedule a recompute", async () => {
@@ -260,12 +262,16 @@ it("control: an SVG childList does not schedule a recompute", async () => {
   expect(svg.walked).toBeLessThanOrEqual(1);
 });
 
-it("control: menu behaviour is unchanged", async () => {
+it("stays expanded through a menu interaction and a click in the conversation", async () => {
   await boot();
   editor().focus();
-  await frame();
+  trigger().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  editor().blur();
+  await settle();
   expect(collapsed()).toBe("false");
 
+  trigger().dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+  trigger().click();
   const portal = document.createElement("div");
   portal.innerHTML = portalMenuMarkup;
   document.body.appendChild(portal.firstElementChild as Element);
@@ -273,28 +279,43 @@ it("control: menu behaviour is unchanged", async () => {
   trigger().setAttribute("data-state", "open");
   await frame();
 
-  // Leaving the editor while its menu is open keeps the bar unfolded.
-  editor().blur();
-  await settle();
+  // Focus can move outside the composer into the portalled picker.
+  const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
+  menu.tabIndex = -1;
+  menu.focus();
+  await frame();
   expect(collapsed()).toBe("false");
 
   uncounted(() => (document.querySelector("[data-radix-popper-content-wrapper]") as Element).remove());
   trigger().setAttribute("aria-expanded", "false");
   trigger().setAttribute("data-state", "closed");
   await frame();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
+  list().click();
+  await frame();
+  expect(collapsed()).toBe("false");
 
+  const form = document.createElement("form");
+  form.setAttribute("data-promptbox", "");
+  form.innerHTML = '<button type="button" aria-label="Collapse prompt box"></button>';
+  editor().parentElement!.appendChild(form);
+  form.querySelector("button")!.click();
+  await frame();
+  expect(collapsed()).toBe("true");
+  editor().focus();
+  await frame();
+  expect(collapsed()).toBe("false");
 });
 
 it("control: the settings switch still drives the fold", async () => {
   await boot();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
   document.documentElement.setAttribute("data-pfc-auto-collapse", "false");
   await frame();
   expect(collapsed()).toBeNull();
   document.documentElement.setAttribute("data-pfc-auto-collapse", "true");
   await frame();
-  expect(collapsed()).toBe("true");
+  expect(collapsed()).toBe("false");
 });
 
 it("transcript work is bounded and flat in chat length", async () => {
@@ -373,5 +394,5 @@ it("transcript work is bounded and flat in chat length", async () => {
   expect(streaming.selectorCalls).toBe(0);
   // A full re-render is bounded per record, not by the size of the chat.
   expect(batch.walked / batch.records).toBeLessThanOrEqual(8);
-  expect(settled).toBe("true");
+  expect(settled).toBe("false");
 });

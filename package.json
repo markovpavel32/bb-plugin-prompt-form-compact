@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-prompt-form-compact",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "author": "Pavel Markov (https://github.com/markovpavel32)",
   "homepage": "https://github.com/markovpavel32/bb-plugin-prompt-form-compact#readme",
@@ -15,7 +15,7 @@
   },
   "bb": {
     "name": "Compact Prompt Form",
-    "description": "Compact single-line composer by default with smooth auto-collapse when unfocused and empty.",
+    "description": "Single-line desktop composer that folds as you scroll up and expands when you return to the bottom.",
     "branding": {
       "icon": "Minimize2"
     },
