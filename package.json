@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-prompt-form-compact",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "author": "Pavel Markov (https://github.com/markovpavel32)",
   "homepage": "https://github.com/markovpavel32/bb-plugin-prompt-form-compact#readme",
@@ -15,9 +15,9 @@
   },
   "bb": {
     "name": "Compact Prompt Form",
-    "description": "Single-line desktop composer that folds as you scroll up and expands when you return to the bottom.",
+    "description": "Fold the desktop composer as you scroll up to read long replies.",
     "branding": {
-      "icon": "Minimize2"
+      "icon": "./icon.svg"
     },
     "server": "./server.ts",
     "app": "./app.tsx"
@@ -39,5 +39,19 @@
     "build": "npm run typecheck && bb plugin build .",
     "test": "bun test",
     "typecheck:tests": "tsc -p tsconfig.test.json"
+  },
+  "keywords": [
+    "bb-plugin",
+    "composer",
+    "desktop",
+    "scrolling",
+    "reading",
+    "editor"
+  ],
+  "bbMarketplace": {
+    "category": "thread-content",
+    "screenshots": [
+      "./screenshots/compact3.jpg"
+    ]
   }
 }
